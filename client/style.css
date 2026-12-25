@@ -7,17 +7,31 @@
 body {
     font-family: Arial, sans-serif;
     background: #2c2c2c;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 
 .toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     padding: 10px 15px;
     background: #3a3a3a;
     border-bottom: 2px solid #4a4a4a;
-    height: 60px;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
 }
 
 .tools, .actions {
@@ -64,20 +78,19 @@ body {
 }
 
 .users {
-    min-width: 150px;
     color: white;
 }
 
-.users h4 {
-    margin-bottom: 5px;
-    font-size: 14px;
+#usersContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .user-item {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 3px 0;
     font-size: 12px;
 }
 
@@ -90,8 +103,11 @@ body {
 
 #drawingCanvas {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
     background: white;
     cursor: crosshair;
+    touch-action: none;
 }
 
 .status {

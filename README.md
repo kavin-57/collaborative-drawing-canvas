@@ -1,75 +1,44 @@
-📖 Project Overview
-A real-time collaborative drawing application where multiple users can draw together on the same canvas simultaneously. Built with vanilla JavaScript and WebSockets for seamless multi-user collaboration.
+# Collaborative Drawing Canvas
 
-🚀 Quick Start
-Prerequisites
+Draw together in real time. Vanilla JavaScript and the Canvas API in the browser, Node.js, Express and WebSockets on the server.
 
-Node.js (version 14 or higher)
-npm (comes with Node.js)
+## Features
 
-Installation & Running
-1. Install dependencies:
+- Lines appear on everyone's screen as they are drawn
+- Brush, eraser, colour picker and brush size
+- Undo and redo of your own strokes, shared with everyone (Ctrl+Z, Ctrl+Y)
+- Late joiners see the drawing so far
+- Mouse, touch and pen input
+- List of who is online
+- Save the canvas as a PNG
+- Reconnects automatically
+
+## Run it
+
+Needs Node.js 18 or newer.
+
+```bash
 npm install
-
-2. Start the application:
 npm start
+```
 
-3. Open your browser:
-http://localhost:3000
+Open http://localhost:3000 in two tabs and draw. To join from a phone on the same Wi-Fi, open `http://<your-computer's-IP>:3000`. Set the `PORT` environment variable to change the port.
 
-4. Test collaboration:
+## Project layout
 
-Open multiple browser tabs/windows to the same URL
-Draw in one tab and watch it appear in others instantly
+```
+client/   index.html, style.css, canvas.js (drawing), websocket.js (connection), main.js (UI)
+server/   server.js (HTTP and WebSocket), drawing-state.js (stroke history)
+```
 
-🎨 Features
-Core Functionality
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works.
 
-Real-time Drawing: See other users draw as they move their mouse
-Multiple Tools: Brush and eraser with adjustable sizes
-Color Selection: Full color palette for creative expression
-Undo/Redo: Personal action history for each user
-User Management: See who's online with color-coded indicators
-Mobile Support: Touch drawing on phones and tablets
+## Limitations
 
-Technical Features
+- One shared room
+- No sign-in: anyone who can reach the server can draw and clear, so run it on a network you trust
+- The drawing lives in memory and is lost when the server restarts
 
-No external frameworks - pure JavaScript and Canvas
-WebSocket-based real-time communication
-Efficient canvas rendering and optimization
-Automatic reconnection if connection drops
+## License
 
-🛠️ Project Structure
-
-collaborative-canvas/
-├── client/
-│   ├── index.html          # Main application page
-│   ├── style.css           # Styling and layout
-│   ├── main.js            # Application initialization
-│   ├── canvas.js          # Drawing logic and tools
-│   └── websocket.js       # Real-time communication
-├── server/
-│   └── server.js          # WebSocket server and room management
-├── package.json           # Project dependencies
-└── README.md             # This documentation
-
-🧪 Testing the Application
-Single User Testing
-
-1. Open one browser tab to http://localhost:3000
-2. Test all tools: brush, eraser, color picker, size slider
-3. Verify undo/redo works for your drawings
-4. Check that clear button clears the canvas
-
-Multi-User Testing
-
-1. Open two or more browser tabs to the same URL
-2. Draw in one tab - should appear instantly in others
-3. Verify user list updates when new tabs open
-4. Test simultaneous drawing from multiple users
-
-Network Testing
-
-1. Disconnect internet briefly and reconnect
-2. Close and reopen browser tabs
-3. Test on different devices on the same network
+[MIT](LICENSE)

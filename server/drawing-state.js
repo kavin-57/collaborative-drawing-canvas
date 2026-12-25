@@ -1,66 +1,77 @@
-class DrawingStateManager {
+// Authoritative list of strokes. Clients only render what is stored here.
+const MAX_STROKES = 2000;
+const MAX_POINTS = 5000;
+
+class DrawingState {
     constructor() {
-        this.history = new Map(); // roomId -> drawing history
-        this.undoStack = new Map(); // roomId -> undo stack
-        this.redoStack = new Map(); // roomId -> redo stack
+        this.strokes = [];          // in draw order; undone strokes stay, flagged hidden
+        this.redo = new Map();      // userId -> ids of undone strokes
     }
-    
-    addDrawingAction(roomId, action) {
-        if (!this.history.has(roomId)) {
-            this.history.set(roomId, []);
-            this.undoStack.set(roomId, []);
-            this.redoStack.set(roomId, []);
+
+    start(userId, { id, color, size, point }) {
+        if (this.find(id)) return null;
+        // A new stroke discards this user's redo history.
+        const dropped = new Set(this.redo.get(userId));
+        this.strokes = this.strokes.filter(s => !dropped.has(s.id));
+        this.redo.delete(userId);
+
+        const stroke = { id, userId, color, size, points: [point], hidden: false };
+        this.strokes.push(stroke);
+        if (this.strokes.length > MAX_STROKES) this.strokes.shift();
+        return stroke;
+    }
+
+    addPoints(userId, id, points) {
+        const stroke = this.find(id);
+        if (!stroke || stroke.userId !== userId) return false;
+        if (stroke.points.length + points.length > MAX_POINTS) return false;
+        stroke.points.push(...points);
+        return true;
+    }
+
+    undo(userId) {
+        for (let i = this.strokes.length - 1; i >= 0; i--) {
+            const stroke = this.strokes[i];
+            if (stroke.userId === userId && !stroke.hidden) {
+                stroke.hidden = true;
+                if (!this.redo.has(userId)) this.redo.set(userId, []);
+                this.redo.get(userId).push(stroke.id);
+                return true;
+            }
         }
-        
-        const history = this.history.get(roomId);
-        history.push(action);
-        
-        // Add to undo stack and clear redo stack
-        this.undoStack.get(roomId).push(action);
-        this.redoStack.get(roomId).length = 0;
-        
-        // Limit history size to prevent memory issues
-        if (history.length > 1000) {
-            history.shift();
+        return false;
+    }
+
+    redoLast(userId) {
+        const ids = this.redo.get(userId);
+        while (ids && ids.length) {
+            const stroke = this.find(ids.pop());
+            if (stroke) {
+                stroke.hidden = false;
+                return true;
+            }
         }
+        return false;
     }
-    
-    undo(roomId) {
-        const undoStack = this.undoStack.get(roomId);
-        const redoStack = this.redoStack.get(roomId);
-        
-        if (!undoStack || undoStack.length === 0) return null;
-        
-        const action = undoStack.pop();
-        redoStack.push(action);
-        
-        return this.getCanvasState(roomId);
+
+    clear() {
+        this.strokes = [];
+        this.redo.clear();
     }
-    
-    redo(roomId) {
-        const undoStack = this.undoStack.get(roomId);
-        const redoStack = this.redoStack.get(roomId);
-        
-        if (!redoStack || redoStack.length === 0) return null;
-        
-        const action = redoStack.pop();
-        undoStack.push(action);
-        
-        return this.getCanvasState(roomId);
+
+    forget(userId) {
+        const dropped = new Set(this.redo.get(userId));
+        this.strokes = this.strokes.filter(s => !dropped.has(s.id));
+        this.redo.delete(userId);
     }
-    
-    getCanvasState(roomId) {
-        const history = this.history.get(roomId);
-        if (!history) return [];
-        
-        return history.slice(); // Return copy of history
+
+    find(id) {
+        return this.strokes.find(s => s.id === id);
     }
-    
-    clearRoomHistory(roomId) {
-        this.history.delete(roomId);
-        this.undoStack.delete(roomId);
-        this.redoStack.delete(roomId);
+
+    visible() {
+        return this.strokes.filter(s => !s.hidden);
     }
 }
 
-module.exports = DrawingStateManager;
+module.exports = DrawingState;

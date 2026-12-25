@@ -11,22 +11,23 @@
         <div class="tools">
             <button id="brushTool" class="tool active">Brush</button>
             <button id="eraserTool" class="tool">Eraser</button>
-            <input type="color" id="colorPicker" value="#ff0000">
-            <input type="range" id="brushSize" min="1" max="50" value="5">
+            <input type="color" id="colorPicker" value="#e63946" title="Colour">
+            <input type="range" id="brushSize" min="1" max="50" value="5" title="Brush size">
             <span id="brushSizeValue">5px</span>
         </div>
         <div class="actions">
             <button id="undoBtn" class="tool">Undo</button>
             <button id="redoBtn" class="tool">Redo</button>
             <button id="clearBtn" class="tool">Clear</button>
+            <button id="saveBtn" class="tool">Save PNG</button>
         </div>
         <div class="users">
-            <h4>Online Users</h4>
             <div id="usersContainer"></div>
         </div>
     </div>
-    
-    <canvas id="drawingCanvas"></canvas>
+
+    <main><canvas id="drawingCanvas"></canvas></main>
+    <div id="connectionStatus" class="status disconnected">Connecting...</div>
 
     <script src="canvas.js"></script>
     <script src="websocket.js"></script>
